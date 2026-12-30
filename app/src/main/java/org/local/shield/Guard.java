@@ -49,7 +49,7 @@ public final class Guard extends NotificationListenerService {
         super.onDestroy();
     }
 
-    private static String preview(Notification n) {
+    static String preview(Notification n) {
         Bundle b = n.extras;
         if (b == null) return "";
         CharSequence body = null;

@@ -29,19 +29,23 @@ final class Qr {
         }
         if (bitmap == null) throw new IOException();
         try {
-            w = bitmap.getWidth();
-            h = bitmap.getHeight();
-            if ((long) w * h > 3000000L) throw new IOException();
-            int[] pixels = new int[w * h];
-            bitmap.getPixels(pixels, 0, w, 0, 0, w, h);
-            RGBLuminanceSource src = new RGBLuminanceSource(w, h, pixels);
-            BinaryBitmap binary = new BinaryBitmap(new HybridBinarizer(src));
-            String value = new QRCodeReader().decode(binary,
-                    Collections.singletonMap(DecodeHintType.TRY_HARDER, Boolean.TRUE)).getText();
-            if (value == null || value.length() > Detector.LIMIT) throw new IOException();
-            return value;
+            return decodeBitmap(bitmap);
         } finally {
             bitmap.recycle();
         }
+    }
+
+    static String decodeBitmap(Bitmap bitmap) throws Exception {
+        int w = bitmap.getWidth();
+        int h = bitmap.getHeight();
+        if ((long) w * h > 3000000L) throw new IOException();
+        int[] pixels = new int[w * h];
+        bitmap.getPixels(pixels, 0, w, 0, 0, w, h);
+        RGBLuminanceSource src = new RGBLuminanceSource(w, h, pixels);
+        BinaryBitmap binary = new BinaryBitmap(new HybridBinarizer(src));
+        String value = new QRCodeReader().decode(binary,
+                Collections.singletonMap(DecodeHintType.TRY_HARDER, Boolean.TRUE)).getText();
+        if (value == null || value.length() > Detector.LIMIT) throw new IOException();
+        return value;
     }
 }
