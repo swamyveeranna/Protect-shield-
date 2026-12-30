@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+ namespace 'org.local.shield'
+ compileSdk 35
+ defaultConfig {
+  applicationId 'org.local.shield'
+  minSdk 26
+  targetSdk 35
+  versionCode 1
+  versionName '0.1'
+ }
+}
+dependencies { implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.20.1' }
+
+tasks.register('verifyModel') {
+    doLast {
+        ['guard.onnx','patterns.txt'].each { name ->
+            if (!file("src/main/assets/$name").isFile()) throw new GradleException('Run python train.py from the repository root before assembling.')
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn 'verifyModel' }

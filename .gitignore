@@ -1,0 +1,9 @@
+.gradle/
+.idea/
+.venv/
+**/build/
+local.properties
+*.jks
+*.keystore
+app/src/main/assets/guard.onnx
+app/src/main/assets/patterns.txt
