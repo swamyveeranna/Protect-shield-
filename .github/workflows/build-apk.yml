@@ -1,0 +1,42 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Export and verify offline model
+        run: |
+          python -m pip install -r requirements.txt
+          python train.py
+      - name: Assemble debug APK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;34.0.0"
+          gradle --no-daemon :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ProtectShield.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify ProtectShield.apk
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions ProtectShield.apk > permissions.txt
+          if grep -q android.permission.INTERNET permissions.txt; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ProtectShield-debug
+          path: ProtectShield.apk
+          if-no-files-found: error
