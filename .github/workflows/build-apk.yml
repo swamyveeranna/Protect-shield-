@@ -27,16 +27,19 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+      - name: Locate Android SDK
+        run: |
+          test -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Export and verify offline model
         run: |
           python -m pip install -r requirements.txt
           python train.py --check
       - name: Assemble debug APK
         run: |
-          sdkmanager "platforms;android-35" "build-tools;34.0.0"
-          gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;34.0.0"
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
           cp app/build/outputs/apk/debug/app-debug.apk ProtectShield.apk
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify ProtectShield.apk
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions ProtectShield.apk > permissions.txt
@@ -58,4 +61,4 @@ jobs:
           "$ANDROID_HOME/emulator/emulator" -avd shield -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
           adb wait-for-device
           until adb shell getprop sys.boot_completed | grep -q 1; do sleep 5; done
-          gradle --no-daemon :app:connectedDebugAndroidTest
+          ./gradlew --no-daemon :app:connectedDebugAndroidTest
