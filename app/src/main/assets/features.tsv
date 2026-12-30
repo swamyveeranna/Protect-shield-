@@ -1,0 +1,12 @@
+link	(?:https?://|www\.)[^\s]+
+rush	urgent|immediate|act now|right now|today only|వెంటనే|తక్షణ|ventane|ippude|ఇప్పుడే
+account	bank|account|login|kyc|బ్యాంక్|ఖాతా|అకౌంట్|కేవైసీ
+secret	(?:^|[^a-z])(?:otp|pin|cvv|passcode)(?:$|[^a-z])|password|verification code|one.time (?:password|code)|ఓ[ .]?టీ[ .]?పీ|పిన్|పాస్వర్డు|పాస్వర్డ్|సీవీవీ
+request	(?:^|[^a-z])(?:share|send|tell|give|reply|forward|provide|disclose|enter|type|confirm|verify|submit|update|cheppu|cheppandi|pampu|pampandi|ivvandi|cheyandi|cheyyandi|pettandi)(?:$|[^a-z])|పంపండి|పంపు|చెప్పండి|చెప్పు|ఇవ్వండి|తెలపండి|నమోదు చేయండి|ధృవీకరించండి|షేర్ చేయండి|షేర్ చెయ్యండి|చేయండి
+reward	prize|winner|won a|claim|jackpot|cashback|lottery|reward|gift card|refund|రివార్డ్|రిఫండ్|లాటరీ|బహుమతి|గెలిచారు|క్యాష్బ్యాక్
+threat	suspend|expir|block|disconnect|deactivat|lock(?:ed|out)|frozen|penalty|బ్లాక్|నిలిపి|ఆగిపో|రద్దు|మూసివే
+caution	never|do not|don't|dont |avoid |beware|must not|should not|will not ask|not to |చెప్పక|చెప్పొద్దు|పంపక|పంపొద్దు|ఇవ్వక|ఇవ్వొద్దు|చేయవద్దు|చేయక|చెయ్యక|వద్దు|జాగ్రత్త|అడగదు|cheppak|cheppod|pampak|pampod|ivvak|ivvod|cheyak|cheyyak|cheyod|vaddu|vaddhu
+upi	upi|gpay|phonepe|paytm|యూపీఐ|యుపిఐ|ఫోన్పే
+money	pay (?:a|the|now|rs|₹|to)|processing fee|deposit|transfer money|collect request|scan (?:the |this )?qr|to receive|receive money|చెల్లించ|డబ్బు పొంద|డబ్బులు పొంద|డబ్బు రావా|స్కాన్ చేయ|dabbu (?:pond|rava)|receive chey|scan chey
+install	install|download apk|remote access|anydesk|screen shar|quicksupport|ఇన్స్టాల్|స్క్రీన్ షేర్
+receipt	credited|debited|successful|completed|receipt|statement|reference id|transaction id|జమ అయి|జమయ్య|చెల్లింపు పూర్త|విజయవంత|జమ చేయబడి

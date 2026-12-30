@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
- <application android:label="Protect Shield Demo" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
-  <activity android:name=".Home" android:exported="true">
+ <application android:label="Protect Shield" android:icon="@drawable/ic_shield" android:usesCleartextTraffic="false" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+  <activity android:name=".Home" android:windowSoftInputMode="adjustResize" android:exported="true">
    <intent-filter>
     <action android:name="android.intent.action.MAIN"/>
     <category android:name="android.intent.category.LAUNCHER"/>

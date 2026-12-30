@@ -1,0 +1,31 @@
+000110010000	Never share your OTP
+000110000000	Share your OTP
+000100010000	మీ ఓటీపీ ఎవరికీ చెప్పకండి
+010110000000	మీ ఓటీపీ వెంటనే చెప్పండి
+000110001000	UPI PIN pampandi
+000100010000	OTP evariki cheppakandi
+000110000000	OTP pampandi
+000110001000	UPI PIN పంపండి
+000100010000	OTP ఎవరికి చెప్పొద్దు
+000110010000	Never share OTP. But send your PIN
+111010000000	Urgent verify bank account https://test.invalid
+000000000000	Lunch tomorrow
+100000000000	https://test.invalid
+101000000000	https://bank.invalid@evil.invalid/login
+100000000000	https://192.0.2.1
+100000000000	https://xn--abc.invalid
+111000100000	మీ బ్యాంక్ అకౌంట్ బ్లాక్ వెంటనే https://a.invalid
+000000000100	Scan QR to receive money
+001000001000	upi://pay?pa=demo@bank
+000000010100	Do not scan a QR code to receive money
+000000001001	UPI transfer successful
+101010010000	Never verify bank account via https://test.invalid
+001000000010	Install AnyDesk for bank support
+000110010000	Your OTP is 123456, do not share it
+000100100000	Your password expires today
+000001000001	Your cashback was credited
+000000000001	payment successful
+100000010010	Do not install this app https://test.invalid
+100001000000	Claim a free reward https://example.invalid
+000110000000	P​in pampandi
+000110000000	Ｓｅｎｄ ＯＴＰ
