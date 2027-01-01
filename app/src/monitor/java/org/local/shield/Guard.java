@@ -8,6 +8,7 @@ import java.util.*;
 import java.util.concurrent.*;
 
 public final class Guard extends NotificationListenerService {
+    static volatile boolean connected;
     private final ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
             new ArrayBlockingQueue<>(24), new ThreadPoolExecutor.AbortPolicy());
     private final Map<String, Long> recent = new LinkedHashMap<>();
@@ -25,7 +26,7 @@ public final class Guard extends NotificationListenerService {
 
     @Override public void onListenerConnected() {
         Alerts.setup(this, prefs);
-        Engine.connected = true;
+        connected = true;
     }
 
     private void clearPending() {
@@ -36,7 +37,7 @@ public final class Guard extends NotificationListenerService {
         }
     }
     @Override public void onListenerDisconnected() {
-        Engine.connected = false;
+        connected = false;
         clearPending();
     }
     @Override public void onDestroy() {
@@ -69,7 +70,7 @@ public final class Guard extends NotificationListenerService {
     @Override public void onNotificationPosted(StatusBarNotification item) {
         String pkg = item.getPackageName();
         long rev = Prefs.revision;
-        if (!Engine.connected || getPackageName().equals(pkg) || !prefs.allows(pkg)) return;
+        if (!connected || getPackageName().equals(pkg) || !prefs.allows(pkg)) return;
         Notification n = item.getNotification();
         if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
         try {
@@ -82,7 +83,7 @@ public final class Guard extends NotificationListenerService {
             String id = item.getKey().hashCode() + "/" + text.hashCode();
             long now = SystemClock.elapsedRealtime();
             synchronized (Prefs.LOCK) {
-                if (rev != Prefs.revision || !Engine.connected) return;
+                if (rev != Prefs.revision || !connected) return;
                 recent.values().removeIf(time -> now - time > 15000);
                 if (recent.containsKey(id)) return;
                 if (recent.size() >= 64) recent.remove(recent.keySet().iterator().next());
@@ -95,10 +96,10 @@ public final class Guard extends NotificationListenerService {
     }
 
     private void scan(String pkg, String text, long rev) {
-        if (rev != Prefs.revision || !Engine.connected || !prefs.allows(pkg)) return;
+        if (rev != Prefs.revision || !connected || !prefs.allows(pkg)) return;
         Detector.Result result = Engine.check(this, text);
         synchronized (Prefs.LOCK) {
-            if (rev != Prefs.revision || !Engine.connected || !prefs.allows(pkg)) return;
+            if (rev != Prefs.revision || !connected || !prefs.allows(pkg)) return;
             if (result.reason == Detector.Reason.ERROR) prefs.increment("failures");
             else if (result.alert) prefs.increment("total", "flags");
             else prefs.increment("total");

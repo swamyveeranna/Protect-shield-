@@ -50,6 +50,20 @@ public class ListenerTest {
         fail(step);
     }
 
+    @Test public void previewUsesTheLatestMessageOnly() {
+        Notification n = new Notification();
+        n.extras = new Bundle();
+        n.extras.putCharSequence(Notification.EXTRA_TEXT, "Share your PIN");
+        Bundle first = new Bundle();
+        first.putCharSequence("text", "Send OTP");
+        Bundle last = new Bundle();
+        last.putCharSequence("text", "Lunch tomorrow");
+        n.extras.putParcelableArray(Notification.EXTRA_MESSAGES, new Bundle[]{first, last});
+        assertEquals("Lunch tomorrow", Guard.preview(n));
+        n.extras.remove(Notification.EXTRA_MESSAGES);
+        assertEquals("Share your PIN", Guard.preview(n));
+    }
+
     @Test public void notificationRoundTripOnCleanEmulator() throws Exception {
         Assume.assumeTrue("true".equals(InstrumentationRegistry.getArguments().getString("shieldFixture")));
         assertTrue("CI requires API 35 emulator", Build.VERSION.SDK_INT == 35
@@ -57,7 +71,7 @@ public class ListenerTest {
         Prefs prefs = new Prefs(app);
         assertFalse(prefs.enabled());
         assertFalse(prefs.selected("com.android.shell"));
-        assertFalse(Engine.connected);
+        assertFalse(Guard.connected);
         try {
             command("pm grant org.local.shield android.permission.POST_NOTIFICATIONS");
             await("Alert permission", manager::areNotificationsEnabled);
@@ -68,7 +82,7 @@ public class ListenerTest {
             assertEquals(0, prefs.count("total"));
 
             command("cmd notification allow_listener " + COMPONENT);
-            await("Notification listener connected", () -> Engine.connected);
+            await("Notification listener connected", () -> Guard.connected);
             prefs.set("monitor", true);
             runner.waitForIdleSync();
             send(RISK);
@@ -100,7 +114,7 @@ public class ListenerTest {
             prefs.set("monitor", true);
             runner.waitForIdleSync();
             command("cmd notification disallow_listener " + COMPONENT);
-            await("Listener disconnected", () -> !Engine.connected);
+            await("Listener disconnected", () -> !Guard.connected);
             send("Revoked");
             SystemClock.sleep(900);
             assertEquals("Access revoked", 2, prefs.count("total"));

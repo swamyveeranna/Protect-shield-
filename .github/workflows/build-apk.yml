@@ -36,20 +36,30 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
           python train.py --check
-      - name: Assemble debug APK
+      - name: Build the manual scanner and the separate monitoring bundle
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;34.0.0"
-          ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
-          cp app/build/outputs/apk/debug/app-debug.apk ProtectShield.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify ProtectShield.apk
-          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions ProtectShield.apk > permissions.txt
-          sha256sum ProtectShield.apk
-          cat permissions.txt
-          if grep -q android.permission.INTERNET permissions.txt; then exit 1; fi
+          sdkmanager "platforms;android-35" "build-tools;34.0.0"
+          ./gradlew --no-daemon :app:testManualDebugUnitTest :app:testMonitorDebugUnitTest \
+            :app:assembleManualPreview :app:assembleManualPreviewAndroidTest \
+            :app:assembleMonitorPreviewAndroidTest :app:bundleMonitorRelease
+          cp app/build/outputs/apk/manual/preview/app-manual-preview.apk ProtectShield-Scanner.apk
+          cp app/build/outputs/bundle/monitorRelease/app-monitor-release.aab ProtectShield-Monitor-unsigned.aab
+      - name: Inspect the signed scanner APK and check the merged manifest
+        run: |
+          tools="$ANDROID_HOME/build-tools/34.0.0"
+          "$tools/apksigner" verify --print-certs ProtectShield-Scanner.apk
+          "$tools/aapt" dump permissions ProtectShield-Scanner.apk
+          python ci/verify-scanner.py ProtectShield-Scanner.apk
+          sha256sum ProtectShield-Scanner.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: ProtectShield-debug
-          path: ProtectShield.apk
+          name: ProtectShield-Scanner
+          path: ProtectShield-Scanner.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Monitor-unsigned-bundle-for-developers
+          path: ProtectShield-Monitor-unsigned.aab
           if-no-files-found: error
       - name: Verify app, model, QR and notification parsing on API 35
         if: github.event_name == 'push' || inputs.emulator == true
@@ -84,7 +94,8 @@ jobs:
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
           adb shell getprop ro.hardware | grep -q "^ranchu"
-          ./gradlew --no-daemon -Pandroid.testInstrumentationRunnerArguments.shieldFixture=true :app:connectedDebugAndroidTest
+          ./gradlew --no-daemon -Pandroid.testInstrumentationRunnerArguments.shieldFixture=true :app:connectedManualPreviewAndroidTest :app:connectedMonitorPreviewAndroidTest
+          grep -rh 'name="shareNeedsConfirmationAndClearsAfterScan"' app/build/outputs/androidTest-results/connected/
           grep -rh 'name="notificationRoundTripOnCleanEmulator"' app/build/outputs/androidTest-results/connected/
       - name: Inspect instrumentation failures
         if: failure()

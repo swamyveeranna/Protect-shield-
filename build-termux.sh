@@ -11,4 +11,4 @@ test -f "$ANDROID_HOME/platforms/android-35/android.jar" || {
 }
 aapt_path="$(command -v aapt2)" || { echo "Missing native aapt2" >&2; exit 1; }
 sh gradlew --no-daemon -Dorg.gradle.native=false \
-    -Pandroid.aapt2FromMavenOverride="$aapt_path" :app:assembleDebug "$@"
+    -Pandroid.aapt2FromMavenOverride="$aapt_path" :app:assembleManualPreview "$@"

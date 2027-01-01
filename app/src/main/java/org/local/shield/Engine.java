@@ -9,7 +9,6 @@ import java.util.*;
 final class Engine {
     private static Detector detector;
     private static OrtSession session;
-    static volatile boolean connected;
 
     static synchronized Detector.Result check(Context context, String text) {
         try {

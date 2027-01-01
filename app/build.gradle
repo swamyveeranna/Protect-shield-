@@ -7,9 +7,31 @@ android {
         applicationId 'org.local.shield'
         minSdk 26
         targetSdk 35
-        versionCode 3
-        versionName '0.3.0'
+        versionCode 4
+        versionName '0.4.0'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    testBuildType "preview"
+    flavorDimensions "access"
+    productFlavors {
+        manual {
+            dimension "access"
+            applicationIdSuffix ".manual"
+            resValue "string", "app_name", "Protect Shield Scanner"
+        }
+        monitor {
+            dimension "access"
+            resValue "string", "app_name", "Protect Shield"
+        }
+    }
+    buildTypes {
+        // CI preview is signed for testing only. Release builds require the owner's signing key.
+        preview {
+            initWith release
+            signingConfig signingConfigs.debug
+            debuggable false
+            matchingFallbacks = ['release']
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

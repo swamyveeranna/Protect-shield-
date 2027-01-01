@@ -1,0 +1,5 @@
+<resources>
+    <item name="message" type="id"/>
+    <item name="scan" type="id"/>
+    <item name="result" type="id"/>
+</resources>

@@ -5,14 +5,21 @@ An Android 8+ research demo for checking message previews, text, web links and s
 
 **This is a prototype.** A warning is a prompt to check independently. Absence of a warning does not establish safety. Never submit a real PIN, password or OTP for testing.
 
+## Choose the edition
+
+- **Protect Shield Scanner** (manual) has no service or requested permissions. Paste a message, use the Android text share menu, or choose a saved QR image. Check the content and tap **Scan offline**. No automatic checks or notifications. Open **Settings** for Telugu and dark mode.
+- **Protect Shield** (monitor) is the separate opt-in notification version. Android can block installations from outside Google Play when an app can request sensitive access. Keep Play Protect enabled. For this edition, see [Play testing and signing](BUILD.md#monitor-edition-and-google-play).
+
+The [workflow](https://github.com/swamyveeranna/Protect-shield-/actions/workflows/build-apk.yml) provides a scanner test APK and a separate unsigned developer bundle for the monitor. Never install a file blocked by Play Protect.
+
 ## ఫోన్‌లో పరీక్షించండి
 
-1. [Android APK](https://github.com/swamyveeranna/Protect-shield-/actions/workflows/build-apk.yml) పేజీలో సక్సెస్ అయిన రన్ తెరవండి. GitHub ఖాతాతో లాగిన్ అవ్వాలి.
-2. Artifacts → ProtectShield-debug డౌన్‌లోడ్ చేసి ZIP నుంచి ProtectShield.apk తీసుకోండి. ఇది టెస్టింగ్ బిల్డ్.
-3. మొదట అనుమతులేవీ ఇవ్వకుండా Scan ఓపెన్ చేయండి. క్రింద ఉన్న పరీక్ష సందేశాలు వాడండి. తెలుగు కోసం Privacy → తెలుగు ఎంచుకోండి.
-4. మీకు కావాలంటే మాత్రమే Privacyలో యాప్‌లు ఎంచుకుని స్కానింగ్ ఆన్ చేయండి. హెచ్చరికలకు అనుమతి ఇచ్చి Android నోటిఫికేషన్ యాక్సెస్ సెట్ చేయండి. పర్యవేక్షణ పూర్తిగా ఆపడానికి Androidలో ఆ అనుమతిని రద్దు చేయండి.
+1. GitHubలో లాగిన్ అయి పైన లింక్‌లో సక్సెస్ అయిన రన్ తెరవండి.
+2. Artifacts → ProtectShield-Scanner డౌన్‌లోడ్ చేసి ZIP నుంచి ProtectShield-Scanner.apk తీసుకోండి. ఇది టెస్టింగ్ బిల్డ్. Play Protect ఆఫ్ చేయవద్దు.
+3. Settings → తెలుగు ఎంచుకోండి. మెసేజ్ పేస్ట్ చేయండి లేదా ఇతర యాప్‌లో వచనాన్ని ఎంచుకుని Share → Protect Shield Scanner నొక్కండి. వివరాలు చూసి స్కాన్ చేయండి.
+4. ఈ స్కానర్ నోటిఫికేషన్లను చదవదు. ఫోన్‌కు వచ్చిన ప్రతి మెసేజ్‌ను ఆటోమేటిక్‌గా స్కాన్ చేయదు.
 
-## Test alerts without private messages
+## Monitor edition only • Test alerts without private messages
 
 Choose **Privacy → Manage warnings** and allow Protect Shield to post notifications. Then use **Run alert test** to exercise the local model and rules with three built-in examples. Check for a clearly labeled, temporary test alert. This works with notification access off, adds no events to your counters and cannot confirm delivery from other apps.
 
@@ -34,7 +41,7 @@ Choose **Privacy → Manage warnings** and allow Protect Shield to post notifica
 
 Use **Choose a QR image** to inspect a single locally stored QR. No camera, web page or payment app opens. An ordinary UPI payment URI also triggers a caution. The app cannot validate the merchant, destination or transaction.
 
-## Consent and data
+## Monitor edition consent and data
 
 - Manual checks need no notification permissions. Monitoring and all six package switches start off. Source choices include Google Messages, Samsung Messages, Android SMS, WhatsApp, WhatsApp Business and Telegram. A switch does not imply installation.
 - Notification access is broad at the Android level. Protect Shield filters by package before reading text. Android can hide sensitive previews and block notification access on some sideloaded apps. Respect device policies.
@@ -47,6 +54,6 @@ The scanner checks URL syntax, possible payment requests, software installation 
 
 The labels in [examples.tsv](ml/examples.tsv) are authored examples. The classifier uses INT8 weights with float arithmetic. [Feature fixtures](ml/parity.tsv) and the 4,096-vector parity test measure implementation consistency. They cannot measure real-world accuracy. Misspellings, redactions, unfamiliar language, negations, cropped previews, repeated updates and message context can change the result.
 
-[Build instructions, tests and Termux](BUILD.md) · [Android code](app/src/main/java/org/local/shield) · [Training](train.py) · [Workflow](.github/workflows/build-apk.yml)
+[Build instructions, tests and Termux](BUILD.md) · [Scanner](app/src/manual) · [Monitor](app/src/monitor) · [Shared detection](app/src/main/java/org/local/shield) · [Training](train.py) · [Workflow](.github/workflows/build-apk.yml)
 
 Gradle wrapper files are from [Gradle v8.9.0](https://github.com/gradle/gradle/tree/v8.9.0) with the distribution set to 8.9. See the [upstream license](gradle/wrapper/LICENSE). Runtime dependencies include ONNX Runtime (MIT) and ZXing core (Apache 2.0).
