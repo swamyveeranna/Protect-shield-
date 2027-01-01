@@ -40,7 +40,9 @@ public final class Home extends ScannerActivity {
         if (saved == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
             acceptShare(getIntent());
         }
-        setIntent(new Intent(this, Home.class));
+        // Preserve the launch action, component, categories and flags for lifecycle tracking.
+        getIntent().replaceExtras((Bundle) null);
+        getIntent().setClipData(null);
     }
 
     @Override protected void onNewIntent(Intent incoming) {
@@ -49,7 +51,7 @@ public final class Home extends ScannerActivity {
             show(initialPage());
             acceptShare(incoming);
         }
-        setIntent(new Intent(this, Home.class));
+        // Do not retain the incoming share in the activity.
     }
 
     private void acceptShare(Intent incoming) {
