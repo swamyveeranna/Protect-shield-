@@ -12,7 +12,6 @@ public final class Guard extends NotificationListenerService {
             new ArrayBlockingQueue<>(24), new ThreadPoolExecutor.AbortPolicy());
     private final Map<String, Long> recent = new LinkedHashMap<>();
     private Prefs prefs;
-    private NotificationManager manager;
     private final SharedPreferences.OnSharedPreferenceChangeListener privacy = (p, key) -> {
         if (key != null && (key.startsWith("app:") || key.equals("monitor"))) clearPending();
     };
@@ -21,13 +20,11 @@ public final class Guard extends NotificationListenerService {
     @Override public void onCreate() {
         super.onCreate();
         prefs = new Prefs(this);
-        manager = getSystemService(NotificationManager.class);
         settings().registerOnSharedPreferenceChangeListener(privacy);
     }
 
     @Override public void onListenerConnected() {
-        manager.createNotificationChannel(new NotificationChannel(Prefs.CHANNEL,
-                prefs.t("Risk alerts", "ప్రమాద హెచ్చరికలు"), NotificationManager.IMPORTANCE_HIGH));
+        Alerts.setup(this, prefs);
         Engine.connected = true;
     }
 
@@ -106,22 +103,7 @@ public final class Guard extends NotificationListenerService {
             else if (result.alert) prefs.increment("total", "flags");
             else prefs.increment("total");
             if (!result.alert && result.reason != Detector.Reason.ERROR) return;
-            if (!manager.areNotificationsEnabled()) return;
-            String title = result.alert ? prefs.t("Possible scam", "మోసం కావచ్చు")
-                    : prefs.t("Scan unavailable", "స్కాన్ కాలేదు");
-            String body = prefs.t("Check the sender independently. Keep codes private.",
-                    "పంపినవారిని వేరే మార్గంలో నిర్ధారించండి. కోడ్‌లు చెప్పకండి.");
-            try {
-                PendingIntent home = PendingIntent.getActivity(this, 0,
-                        new Intent(this, Home.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
-                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-                manager.notify(result.alert ? 1 : 2, new Notification.Builder(this, Prefs.CHANNEL)
-                        .setSmallIcon(R.drawable.ic_shield).setVisibility(Notification.VISIBILITY_SECRET)
-                        .setContentTitle(title).setContentText(body).setContentIntent(home)
-                        .setStyle(new Notification.BigTextStyle().bigText(body)).setAutoCancel(true).build());
-            } catch (SecurityException denied) {
-                // Permission can change while building the warning.
-            }
+            Alerts.post(this, prefs, result.alert ? Alerts.RISK : Alerts.FAILURE);
         }
     }
 }

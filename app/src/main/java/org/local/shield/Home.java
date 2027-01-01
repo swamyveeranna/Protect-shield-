@@ -334,6 +334,38 @@ public final class Home extends Activity {
         gap(controls, 8);
         button(controls, t("Grant or revoke access","అనుమతి ఇవ్వండి లేదా తీసేయండి"), false,
                 v -> launch(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS), 0));
+        LinearLayout test = card(surface);
+        label(test, t("Check this phone", "ఈ ఫోన్‌లో పరీక్షించండి"), 18, ink, true);
+        label(test, t("Test the model and post a sample warning without reading notifications. This does not test access to other apps.",
+                "మీ నోటిఫికేషన్లు చదవకుండా మోడల్‌తో నమూనా హెచ్చరికను పరీక్షించండి. ఇతర యాప్‌ల యాక్సెస్ ఇందులో పరీక్షించబడదు."), 14, subtle, false);
+        gap(test, 8);
+        TextView outcome = label(test, "", 15, ink, false);
+        outcome.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        button(test, t("Run alert test", "హెచ్చరికను పరీక్షించండి"), false, v -> {
+            final int token = revision;
+            v.setEnabled(false);
+            outcome.setText(t("Checking…", "పరీక్షిస్తున్నాం…"));
+            worker.execute(() -> {
+                boolean ok = Engine.selfTest(getApplicationContext());
+                runOnUiThread(() -> {
+                    if (isDestroyed() || revision != token) return;
+                    v.setEnabled(true);
+                    if (!ok) {
+                        outcome.setTextColor(warning);
+                        outcome.setText(t("Sample check failed. Do not rely on scanning.",
+                                "నమూనా పరీక్ష విఫలమైంది. స్కానింగ్‌పై ఆధారపడకండి."));
+                        return;
+                    }
+                    boolean posted = Alerts.post(this, prefs, Alerts.TEST);
+                    outcome.setTextColor(posted ? accent : warning);
+                    outcome.setText(posted
+                            ? t("Sample checks passed. Look in the notification shade for the test alert.",
+                                "నమూనా పరీక్షలు పూర్తయ్యాయి. నోటిఫికేషన్ ప్యానెల్‌లో హెచ్చరిక చూడండి.")
+                            : t("Sample checks passed. Enable warnings above and try again.",
+                                "నమూనా పరీక్షలు పూర్తయ్యాయి. పైన హెచ్చరికలు ఆన్ చేసి మళ్లీ ప్రయత్నించండి."));
+                });
+            });
+        });
         LinearLayout sources = card(surface);
         label(sources, t("Choose sources","యాప్‌లు ఎంచుకోండి"), 18, ink, true);
         label(sources, t("Supported apps are listed even if not installed.",
@@ -373,8 +405,7 @@ public final class Home extends Activity {
         boolean access = Build.VERSION.SDK_INT >= 27
                 ? nm.isNotificationListenerAccessGranted(new ComponentName(this, Guard.class))
                 : Engine.connected;
-        NotificationChannel channel = nm.getNotificationChannel(Prefs.CHANNEL);
-        boolean alerts = nm.areNotificationsEnabled() && (channel == null || channel.getImportance() != 0);
+        boolean alerts = Alerts.enabled(nm);
         String title;
         if (!prefs.enabled()) title = t("Monitoring off", "స్కానింగ్ ఆఫ్‌లో ఉంది");
         else if (prefs.sources() == 0) title = t("Choose an app", "యాప్‌ను ఎంచుకోండి");

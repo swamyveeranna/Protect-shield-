@@ -12,6 +12,12 @@ An Android 8+ research demo for checking message previews, text, web links and s
 3. మొదట అనుమతులేవీ ఇవ్వకుండా Scan ఓపెన్ చేయండి. క్రింద ఉన్న పరీక్ష సందేశాలు వాడండి. తెలుగు కోసం Privacy → తెలుగు ఎంచుకోండి.
 4. మీకు కావాలంటే మాత్రమే Privacyలో యాప్‌లు ఎంచుకుని స్కానింగ్ ఆన్ చేయండి. హెచ్చరికలకు అనుమతి ఇచ్చి Android నోటిఫికేషన్ యాక్సెస్ సెట్ చేయండి. పర్యవేక్షణ పూర్తిగా ఆపడానికి Androidలో ఆ అనుమతిని రద్దు చేయండి.
 
+## Test alerts without private messages
+
+Choose **Privacy → Manage warnings** and allow Protect Shield to post notifications. Then use **Run alert test** to exercise the local model and rules with three built-in examples. Check for a clearly labeled, temporary test alert. This works with notification access off, adds no events to your counters and cannot confirm delivery from other apps.
+
+**తెలుగులో** గోప్యత → హెచ్చరికల అనుమతి → హెచ్చరికను పరీక్షించండి. ఇది నమూనాలతో మాత్రమే పనిచేస్తుంది. మీ ఇతర యాప్‌ల మెసేజ్‌లు చదవడానికి అనుమతి అవసరం లేదు.
+
 ## Try airplane mode first
 
 | Sample | Expected response |

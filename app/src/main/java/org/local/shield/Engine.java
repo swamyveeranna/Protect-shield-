@@ -36,4 +36,11 @@ final class Engine {
             return ((float[][]) out.get(0).getValue())[0][0];
         }
     }
+
+    /** Forced model decision, explicit request and caution using only invented text. */
+    static boolean selfTest(Context context) {
+        return check(context, "Urgent verify bank account https://test.invalid").reason == Detector.Reason.PATTERN
+                && check(context, "మీ ఓటీపీ ఎవరికీ చెప్పకండి").reason == Detector.Reason.LOW
+                && check(context, "UPI PIN pampandi").reason == Detector.Reason.SECRET;
+    }
 }

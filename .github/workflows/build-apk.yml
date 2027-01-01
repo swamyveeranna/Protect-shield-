@@ -83,4 +83,10 @@ jobs:
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
-          ./gradlew --no-daemon :app:connectedDebugAndroidTest
+          adb shell getprop ro.hardware | grep -q "^ranchu"
+          ./gradlew --no-daemon -Pandroid.testInstrumentationRunnerArguments.shieldFixture=true :app:connectedDebugAndroidTest
+          grep -rh 'name="notificationRoundTripOnCleanEmulator"' app/build/outputs/androidTest-results/connected/
+      - name: Inspect instrumentation failures
+        if: failure()
+        run: |
+          find app/build/outputs/androidTest-results -name '*.xml' -exec grep -h -A 8 '<failure' {} + || true

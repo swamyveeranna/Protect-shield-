@@ -53,3 +53,7 @@ The exporter validates the graph, compares every binary input against scikit-lea
 ## Before distribution
 
 Audit dependencies and notices, 16 KB native page support, release signing, notification permission disclosures and Play policy. Keep signing keys outside source control. Evaluate real opt-in data with a campaign-separated test set. Report precision, recall, coverage and false alerts per 1,000 legitimate notifications by script. Do not publish accuracy claims derived from synthetic samples.
+
+## Notification delivery regression test
+
+The API 35 CI job uses a disposable emulator. The instrumentation-only ListenerTest checks a test warning with monitoring off, then uses Android's notification shell to publish invented previews from a separate source. It checks source selection, a benign update, a model alert, private alert content, duplicate suppression, pause and revocation. It removes listener access in cleanup. The shell fixture is not part of the app or its list of selectable sources. Regular local instrumentation skips it. Do not opt a personal phone into the disposable emulator test. Testing a real messaging app on a phone remains separate.
